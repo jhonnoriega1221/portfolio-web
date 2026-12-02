@@ -1,0 +1,62 @@
+---
+---
+
+<div
+  id="section-transition"
+  aria-hidden="true"
+  data-phase="idle"
+  class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-canvas select-none transition-transform duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] data-[phase=idle]:pointer-events-none data-[phase=idle]:-translate-y-full data-[phase=curtain-in]:pointer-events-auto data-[phase=curtain-in]:translate-y-0 data-[phase=letters-in]:pointer-events-auto data-[phase=letters-in]:translate-y-0 data-[phase=holding]:pointer-events-auto data-[phase=holding]:translate-y-0 data-[phase=letters-out]:pointer-events-auto data-[phase=letters-out]:translate-y-0 data-[phase=curtain-out]:pointer-events-none data-[phase=curtain-out]:translate-y-full motion-reduce:transition-none"
+>
+  <div class="absolute top-0 inset-x-0 h-4 md:h-6 bg-primary border-b-4 border-card-border"></div>
+
+  <div class="relative flex flex-col items-center px-6 text-center">
+    <span class="mb-2 inline-block rounded-md border-2 border-card-border bg-card-secondary px-3 py-0.5 text-xs md:text-sm font-extrabold uppercase tracking-widest text-foreground shadow-sm">
+      Sección
+    </span>
+
+    <p
+      data-transition-title
+      class="flex flex-wrap items-center justify-center text-5xl sm:text-6xl md:text-8xl font-extrabold uppercase tracking-tight text-white drop-shadow-name-text"
+    ></p>
+  </div>
+
+  <div class="absolute bottom-0 inset-x-0 h-4 md:h-6 bg-secondary border-t-4 border-card-border"></div>
+</div>
+
+<style is:global>
+  #section-transition .st-char {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(14px);
+    will-change: transform, opacity;
+    transition:
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 180ms ease-out;
+  }
+
+  #section-transition .st-char.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  #section-transition .st-char.is-leaving {
+    transition: none;
+    animation: st-char-up 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+
+  #section-transition .st-space {
+    display: inline-block;
+    width: 0.35em;
+  }
+
+  @keyframes st-char-up {
+    0% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-18px);
+    }
+  }
+</style>

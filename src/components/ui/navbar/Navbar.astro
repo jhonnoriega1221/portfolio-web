@@ -26,9 +26,17 @@ import NavbarItem from "./NavbarItem.astro";
 
 <script>
   const nav = document.querySelector<HTMLElement>("[data-navbar]");
+  const transitionEl = document.getElementById("section-transition");
+  const transitionTitle = transitionEl?.querySelector<HTMLElement>(
+    "[data-transition-title]",
+  );
+
+  let activeTimers: number[] = [];
 
   if (nav) {
-    const links = [...nav.querySelectorAll<HTMLAnchorElement>("a[data-nav-link]")];
+    const links = [
+      ...nav.querySelectorAll<HTMLAnchorElement>("a[data-nav-link]"),
+    ];
 
     const sectionEntries = links
       .map((link) => {
@@ -37,8 +45,14 @@ import NavbarItem from "./NavbarItem.astro";
         const section = id ? document.getElementById(id) : null;
         return { link, id, section };
       })
-      .filter((item): item is { link: HTMLAnchorElement; id: string; section: HTMLElement } =>
-        Boolean(item.section)
+      .filter(
+        (
+          item,
+        ): item is {
+          link: HTMLAnchorElement;
+          id: string;
+          section: HTMLElement;
+        } => Boolean(item.section),
       );
 
     let isManualScrolling = false;
@@ -58,10 +72,12 @@ import NavbarItem from "./NavbarItem.astro";
     }
 
     links.forEach((link) => {
-      link.addEventListener("click", () => {
+      link.addEventListener("click", (e) => {
         const href = link.getAttribute("href");
+        const label = link.querySelector("span")?.textContent?.trim() ?? "";
         if (!href) return;
 
+        e.preventDefault();
         setActive(href);
         isManualScrolling = true;
 
@@ -69,7 +85,8 @@ import NavbarItem from "./NavbarItem.astro";
         scrollUnlockTimer = window.setTimeout(() => {
           isManualScrolling = false;
           updateActiveFromScroll();
-        }, 850);
+        }, 950);
+        playSectionTransition(href, label);
       });
     });
 
@@ -77,7 +94,8 @@ import NavbarItem from "./NavbarItem.astro";
       if (isManualScrolling || sectionEntries.length === 0) return;
 
       const nearBottom =
-        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 40;
       if (nearBottom) {
         const last = sectionEntries[sectionEntries.length - 1];
         setActive(`#${last.id}`);
@@ -104,13 +122,124 @@ import NavbarItem from "./NavbarItem.astro";
       {
         rootMargin: "-15% 0px -65% 0px",
         threshold: 0,
-      }
+      },
     );
 
     sectionEntries.forEach(({ section }) => observer.observe(section));
-    window.addEventListener("scroll", updateActiveFromScroll, { passive: true });
-    window.addEventListener("resize", updateActiveFromScroll, { passive: true });
+    window.addEventListener("scroll", updateActiveFromScroll, {
+      passive: true,
+    });
+    window.addEventListener("resize", updateActiveFromScroll, {
+      passive: true,
+    });
 
     updateActiveFromScroll();
+  }
+
+  function clearTransitionTimers() {
+    activeTimers.forEach((id) => window.clearTimeout(id));
+    activeTimers = [];
+  }
+
+  function schedule(fn: () => void, delayMs: number) {
+    const id = window.setTimeout(fn, delayMs);
+    activeTimers.push(id);
+  }
+
+  function renderCharacters(text: string): HTMLSpanElement[] {
+    if (!transitionTitle) return [];
+    transitionTitle.innerHTML = "";
+
+    const charSpans: HTMLSpanElement[] = [];
+
+    for (const char of text) {
+      if (char === " ") {
+        const space = document.createElement("span");
+        space.className = "st-space";
+        space.textContent = "\u00A0";
+        transitionTitle.appendChild(space);
+        continue;
+      }
+
+      const span = document.createElement("span");
+      span.className = "st-char";
+      span.textContent = char;
+      transitionTitle.appendChild(span);
+      charSpans.push(span);
+    }
+
+    return charSpans;
+  }
+
+  function playSectionTransition(href: string, label: string) {
+    const id = href.startsWith("#") ? href.slice(1) : "";
+    const target = id ? document.getElementById(id) : null;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    if (!transitionEl || !target || reduceMotion) {
+      target?.scrollIntoView({
+        behavior: reduceMotion ? "auto" : "smooth",
+        block: "start",
+      });
+      return;
+    }
+
+    clearTransitionTimers();
+
+    const letterStep = 45; // Ritmo en que aparece cada letra
+    const holdDuration = 320; // Pausa con el título completo visible
+    const exitStep = 38; // Ritmo en que se va cada letra
+    const curtainInMs = 360;
+    const curtainOutMs = 450;
+
+    const chars = renderCharacters(label);
+    const lettersInTotal = chars.length * letterStep;
+    const lettersOutStart = curtainInMs + lettersInTotal + holdDuration;
+    const lettersOutTotal = chars.length * exitStep;
+    const curtainOutStart = lettersOutStart + lettersOutTotal + 80;
+
+    // 1. Baja la cortina
+    transitionEl.classList.remove("transition-none");
+    transitionEl.dataset.phase = "curtain-in";
+
+    // 2. Aparece cada letra una a una
+    schedule(() => {
+      transitionEl.dataset.phase = "letters-in";
+      chars.forEach((span, idx) => {
+        schedule(() => {
+          span.classList.add("is-visible");
+        }, idx * letterStep);
+      });
+    }, curtainInMs);
+
+    // 3. Se van las letras en el mismo orden en que entraron
+    schedule(() => {
+      transitionEl.dataset.phase = "letters-out";
+      chars.forEach((span, idx) => {
+        schedule(() => {
+          span.classList.remove("is-visible");
+        }, idx * exitStep);
+      });
+    }, lettersOutStart);
+
+    // 4. Movemos el fondo a la sección y subimos la cortina
+    schedule(() => {
+      target.scrollIntoView({ behavior: "instant", block: "start" });
+      transitionEl.dataset.phase = "curtain-out";
+    }, curtainOutStart);
+
+    // 5. Reset limpio al terminar el barrido de salida
+    schedule(
+      () => {
+        transitionEl.classList.add("transition-none");
+        transitionEl.dataset.phase = "idle";
+        if (transitionTitle) transitionTitle.innerHTML = "";
+        void transitionEl.offsetHeight;
+        transitionEl.classList.remove("transition-none");
+      },
+      curtainOutStart + curtainOutMs + 40,
+    );
   }
 </script>
