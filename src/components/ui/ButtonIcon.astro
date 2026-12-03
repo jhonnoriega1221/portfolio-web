@@ -6,10 +6,13 @@ type LinkProps = { as: "a" } & HTMLAttributes<"a">;
 
 type Props = (ButtonProps | LinkProps) & {
   label: string;
+  class?: string;
+  innerClass?: string;
 };
 
 const {
   class: className = "",
+  innerClass = "",
   as: Tag = "button",
   label,
   ...rest
@@ -20,12 +23,19 @@ const extra = Tag === "button" ? ({ type: "button" } as const) : {};
 
 <Tag
   {...extra}
-  {...rest as Record<string, unknown>}
+  {...(rest as Record<string, unknown>)}
   aria-label={label}
   class:list={[
+    "group inline-flex cursor-pointer select-none bg-transparent focus-visible:outline-none",
     className,
-    "shadow-sticker bg-transparent sticker-img",
   ]}
 >
-  <slot />
+  <span
+    class:list={[
+      "inline-flex items-center justify-center shadow-sticker transition-[transform, filter] duration-150 ease-out group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-hover:drop-shadow-[5px_5px_0_#000] group-active:translate-x-1 group-active:translate-y-1 group-active:drop-shadow-none",
+      innerClass,
+    ]}
+  >
+    <slot />
+  </span>
 </Tag>

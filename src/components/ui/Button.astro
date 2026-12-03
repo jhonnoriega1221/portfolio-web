@@ -6,9 +6,15 @@ type LinkProps = { as: "a" } & HTMLAttributes<"a">;
 
 type Props = (ButtonProps | LinkProps) & {
   class?: string;
+  innerClass?: string;
 };
 
-const { class: className = "", as: Tag = "button", ...rest } = Astro.props;
+const {
+  class: className = "",
+  innerClass = "",
+  as: Tag = "button",
+  ...rest
+} = Astro.props;
 
 const extra = Tag === "button" ? ({ type: "button" } as const) : {};
 ---
@@ -16,10 +22,17 @@ const extra = Tag === "button" ? ({ type: "button" } as const) : {};
 <Tag
   {...extra}
   class:list={[
+    "group inline-block cursor-pointer select-none focus-visible:outline-none",
     className,
-    "shadow-base bg-primary border-3 h-11 lg:h-13 p-2 font-bold text-xl justify-center xl:text-2xl lg:text-xl flex gap-2 items-center",
   ]}
-  {...rest as Record<string, unknown>}
+  {...(rest as Record<string, unknown>)}
 >
-  <slot />
+  <span
+    class:list={[
+      "bg-primary border-3 min-h-11 lg:min-h-13 w-full h-full p-2 font-bold text-xl xl:text-2xl lg:text-xl flex gap-2 items-center justify-center shadow-base transition-[transform, box-shadow] duration-150 ease-out group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-hover:shadow-[6px_6px_0_0_#000] group-active:translate-x-1 group-active:translate-y-1 group-active:shadow-none group-focus-visible:ring-2 group-focus-visible:ring-black group-focus-visible:ring-offset-2",
+      innerClass,
+    ]}
+  >
+    <slot />
+  </span>
 </Tag>
