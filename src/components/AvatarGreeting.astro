@@ -11,7 +11,13 @@ interface props {
 }
 
 const {
-  messages = ["¡Hola!", "Bienvenido a mi portfolio!", "¡Soy de colombia!"],
+  messages = [
+    "¡Hola! y bienvenido a mi portfolio",
+    "Tengo +3 años creando productos web",
+    "Siempre construyendo interfaces con detalle",
+    "Estoy disponible para nuevos proyectos",
+    "Sigue navegando para conocer más",
+  ],
   class: className = "",
 } = Astro.props;
 
@@ -24,9 +30,7 @@ const frame = "absolute inset-0 size-full origin-bottom object-cover opacity-0";
   data-messages={JSON.stringify(messages)}
   class:list={["group/avatar relative", className]}
 >
-  <div
-    class="shadow-base absolute inset-0 overflow-hidden border-6 border-black bg-primary"
-  >
+  <div class="shadow-base absolute inset-0 overflow-hidden border-6 border-black bg-primary">
     <div class="pointer-events-none absolute inset-0 overflow-hidden flex justify-center items-center">
       <div class="absolute xl:size-220 lg:size-150 halftone bg-primary brightness-90"></div>
     </div>
@@ -62,8 +66,7 @@ const frame = "absolute inset-0 size-full origin-bottom object-cover opacity-0";
     data-particles
     aria-hidden
     class="pointer-events-none absolute bottom-[40%] left-[30%] size-0"
-  >
-  </div>
+  ></div>
 
   <span
     aria-hidden="true"
@@ -87,10 +90,12 @@ const frame = "absolute inset-0 size-full origin-bottom object-cover opacity-0";
       <span
         data-bubble-ghost
         aria-hidden="true"
-        class="invisible col-start-1 row-start-1 xl:text-2xl md:text-xl"></span>
+        class="invisible col-start-1 row-start-1 xl:text-2xl md:text-xl"
+      ></span>
       <span
         data-bubble-text
-        class="col-start-1 row-start-1 xl:text-2xl md:text-xl"></span>
+        class="col-start-1 row-start-1 xl:text-2xl md:text-xl"
+      ></span>
     </span>
     <svg
       aria-hidden="true"
@@ -103,7 +108,8 @@ const frame = "absolute inset-0 size-full origin-bottom object-cover opacity-0";
         stroke="black"
         stroke-width="2"
         stroke-linejoin="round"
-        vector-effect="non-scaling-stroke"></path>
+        vector-effect="non-scaling-stroke"
+      ></path>
     </svg>
   </div>
 </div>

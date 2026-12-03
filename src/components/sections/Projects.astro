@@ -51,7 +51,7 @@ import WindowReveal from "../WindowReveal.astro";
           origin="top-left"
           delay={1000}
           data-project-panel-reveal
-          class="px-4 pb-4 lg:col-start-2 lg:row-start-1 lg:row-span-full
+          class="lg:col-start-2 lg:row-start-1 lg:row-span-full
                  lg:h-[calc(100dvh-var(--navbar-height-desktop)-var(--navbar-spacing)*2)]
                  lg:max-h-150 lg:max-w-244 lg:ml-auto w-full"
         >
@@ -61,10 +61,10 @@ import WindowReveal from "../WindowReveal.astro";
             aria-labelledby={`trigger-${project.id}`}
             hidden={i !== 0}
             class="h-full lg:border-6 lg:border-card-border
-                   lg:bg-canvas lg:p-7 lg:shadow-base xl:p-10"
+                   lg:bg-canvas lg:p-7 lg:shadow-base xl:p-10 p-4"
           >
             <div class="flex h-full flex-col justify-between gap-6">
-              <div class="flex flex-col">
+              <div class="flex flex-col z-1">
                 <div class="mb-4 grid grid-cols-2 gap-4">
                   {project.imageUrls.slice(0, 2).map((img) => (
                     <Image
@@ -73,7 +73,7 @@ import WindowReveal from "../WindowReveal.astro";
                       widths={[300, 600]}
                       sizes="(min-width: 1024px) 24rem, 45vw"
                       loading="lazy"
-                      class="w-full"
+                      class="w-full border-3"
                     />
                   ))}
                 </div>
@@ -94,10 +94,11 @@ import WindowReveal from "../WindowReveal.astro";
                 </div>
               </div>
 
-              <div class="flex flex-col-reverse gap-3 md:flex-row md:justify-end lg:gap-4">
+              <div class="flex flex-col-reverse gap-3 md:flex-row md:justify-end lg:gap-4 z-1">
                 {project.repo && (
                   <Button
                     href={project.repo}
+                    as="a"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="w-full justify-center bg-canvas! md:w-auto"
@@ -109,6 +110,7 @@ import WindowReveal from "../WindowReveal.astro";
                 {project.demo && (
                   <Button
                     href={project.demo}
+                    as="a"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="w-full justify-center md:w-auto"

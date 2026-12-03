@@ -14,7 +14,14 @@ interface Props {
   class?: string;
 }
 
-const { id, name, imageUrl, stack = [], selected = false, class: className = "" } = Astro.props;
+const {
+  id,
+  name,
+  imageUrl,
+  stack = [],
+  selected = false,
+  class: className = "",
+} = Astro.props;
 
 const MAX_VISIBLE = 2;
 const visibleSkills = stack
@@ -45,12 +52,14 @@ const hidden = stack.length - visibleSkills.length;
       height={90}
       widths={[134, 268]}
       sizes="(min-width: 1024px) 8.5rem, 3.5rem"
-      class="h-16 w-14 shrink-0 object-cover lg:h-22.5 lg:w-33.5"
+      class="h-16 w-14 shrink-0 object-cover lg:h-22.5 lg:w-33.5 border-3 group-aria-expanded:hidden lg:group-aria-expanded:block"
     />
     <span class="flex min-w-0 flex-col gap-2">
       <span class="truncate text-lg font-bold lg:text-2xl">{name}</span>
       <span class="flex gap-1">
-        {visibleSkills.map((skill) => <Chip text={skill.name} />)}
+        {visibleSkills.map((skill) => (
+          <Chip text={skill.name} />
+        ))}
         {hidden > 0 && <Chip text={`+${hidden}`} />}
       </span>
     </span>
@@ -61,5 +70,9 @@ const hidden = stack.length - visibleSkills.length;
     class="size-6 shrink-0 transition-opacity group-aria-expanded:opacity-0 lg:hidden"
     aria-hidden="true"
   />
-  <Icon name="lucide:chevron-right" class="hidden size-7 shrink-0 lg:block" aria-hidden="true" />
+  <Icon
+    name="lucide:chevron-right"
+    class="hidden size-7 shrink-0 lg:block"
+    aria-hidden="true"
+  />
 </button>
